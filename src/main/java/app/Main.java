@@ -1,15 +1,9 @@
 package app;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import entity.ThreadOperation;
 import jokes.Joke;
-import service.ApiService;
-import service.JokeService;
-import util.SingleThreadExecutor;
+import util.JokeCallable;
 
-import java.net.http.HttpHeaders;
-import java.util.Set;
-import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -28,9 +22,17 @@ public class Main {
                 "https://official-joke-api.appspot.com/random_joke"
         };
         ExecutorService executor = Executors.newSingleThreadExecutor();
-        SingleThreadExecutor singleThreadExecutor = new SingleThreadExecutor();
-        Set<Joke> jokes = (Set<Joke>) singleThreadExecutor.newCallable().call();
-        Future<ThreadOperation> =  executor.submit(singleThreadExecutor.newCallable());
-        jokes.forEach(Joke::printJoke);
+        JokeCallable JokeCallable = new JokeCallable();
+
+
+        Future<ThreadOperation> future =
+                executor.submit(JokeCallable.getJokes());
+        ThreadOperation threadOperation = future.get();
+
+        for (Joke joke : threadOperation.getSetOfJokes()){
+            joke.printJoke();
+        }
+        System.out.println(threadOperation.getDurationOfTask());
+        executor.shutdown();
     }
 }
