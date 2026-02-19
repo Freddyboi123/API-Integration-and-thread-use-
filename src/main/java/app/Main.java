@@ -12,13 +12,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.*;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) throws Exception {
 
@@ -35,11 +30,11 @@ public class Main {
         Future<ThreadOperation> future = executor.submit(JokeCallable.getJokes());
         ThreadOperation threadOperation = future.get();
 
-//        for (Joke joke : threadOperation.getSetOfJokes()){
-//            joke.printJoke();
-//        }
-//
-//        System.out.println(threadOperation.getDurationOfTask());
+        for (Joke joke : threadOperation.getSetOfJokes()){
+            joke.printJoke();
+        }
+
+        System.err.println("Time taken to fetch all jokes: " + threadOperation.getDurationOfTask() + "ms");
         executor.shutdown();
 
 
@@ -58,6 +53,7 @@ public class Main {
         }
 
         //We tell the executor to execute the call function of all objects in the list
+        long startTime = System.nanoTime();
         List<Future<Joke>> futureList = executor2.invokeAll(allJokeRequest);
 
 
@@ -66,6 +62,8 @@ public class Main {
         for (Future<Joke> futureJoke : futureList){
             allJokes.add(futureJoke.get());
         }
+        long endtime = (TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime));
+        System.err.println("Time taken to fetch all jokes: " + endtime + "ms");
         allJokes.forEach(Joke::printJoke);
         executor2.shutdown();
     }

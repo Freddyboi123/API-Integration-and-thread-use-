@@ -39,10 +39,7 @@ public class JokeCallable {
             jokes.add(jokeService.geekJokeConverter(geekJokeRequest));
             jokes.add(jokeService.randomJokeConverter(randomJokeRequest));
 
-            long durationMillis = TimeUnit.NANOSECONDS
-                    .toMillis(System.nanoTime() - startTime);
-
-            return new ThreadOperation(jokes, durationMillis);
+            return new ThreadOperation(jokes, startTime);
         };
     }
 }
